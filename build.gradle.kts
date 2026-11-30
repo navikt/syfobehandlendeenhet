@@ -16,8 +16,8 @@ val logstashEncoderVersion = "9.0"
 val mockkVersion = "1.14.12"
 val nimbusJoseJwtVersion = "10.10"
 val micrometerRegistryVersion = "1.18.0"
-val postgresVersion = "42.7.14"
-val postgresEmbeddedVersion = "2.2.2"
+val postgresVersion = "42.7.15"
+val postgresEmbeddedVersion = "2.2.3"
 val postgresRuntimeVersion = "17.6.0"
 
 plugins {
