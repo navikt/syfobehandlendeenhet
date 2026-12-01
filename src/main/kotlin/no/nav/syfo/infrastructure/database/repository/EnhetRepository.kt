@@ -56,6 +56,24 @@ class EnhetRepository(private val database: DatabaseInterface) : IEnhetRepositor
                 }
         }
 
+    override fun getUnpublishedOppfolgingsenheter(): List<POppfolgingsenhet> =
+        database.connection.use { connection ->
+            connection.prepareStatement(queryUnpublishedOppfolgingsenheter)
+                .use {
+                    it.executeQuery().toList { toPOppfolgingsenhet() }
+                }
+        }
+
+    override fun markOppfolgingsenhetPublished(oppfolgingsenhetUUID: UUID): Int =
+        database.connection.use { connection ->
+            connection.prepareStatement(queryMarkOppfolgingsenhetPublished).use {
+                it.setString(1, oppfolgingsenhetUUID.toString())
+                it.executeUpdate()
+            }.also {
+                connection.commit()
+            }
+        }
+
     override fun getActiveOppfolgingsenheter(): List<Pair<UUID, PersonIdentNumber>> =
         database.connection.use { connection ->
             connection.prepareStatement(queryActiveOppfolgingsenhet)
@@ -148,6 +166,22 @@ class EnhetRepository(private val database: DatabaseInterface) : IEnhetRepositor
                 FROM OPPFOLGINGSENHET
                 WHERE personident = ?
                 ORDER BY created_at DESC
+            """
+
+        private const val queryUnpublishedOppfolgingsenheter =
+            """
+                SELECT *
+                FROM OPPFOLGINGSENHET
+                WHERE oppfolgingsenhet_published_at IS NULL
+                ORDER BY created_at, id
+                LIMIT 500
+            """
+
+        private const val queryMarkOppfolgingsenhetPublished =
+            """
+                UPDATE OPPFOLGINGSENHET
+                SET oppfolgingsenhet_published_at = now()
+                WHERE uuid = ? AND oppfolgingsenhet_published_at IS NULL
             """
 
         private const val queryOppfolgingsenhetUsage =

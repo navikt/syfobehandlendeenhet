@@ -1,0 +1,6 @@
+ALTER TABLE OPPFOLGINGSENHET
+    ADD COLUMN oppfolgingsenhet_published_at TIMESTAMPTZ;
+
+CREATE INDEX IX_OPPFOLGINGSENHET_UNPUBLISHED
+    ON OPPFOLGINGSENHET (created_at)
+    WHERE oppfolgingsenhet_published_at IS NULL;

@@ -12,6 +12,8 @@ import no.nav.syfo.infrastructure.database.applicationDatabase
 import no.nav.syfo.infrastructure.database.databaseModule
 import no.nav.syfo.infrastructure.kafka.BehandlendeEnhetProducer
 import no.nav.syfo.infrastructure.kafka.KBehandlendeEnhetUpdate
+import no.nav.syfo.infrastructure.kafka.KOppfolgingsenhet
+import no.nav.syfo.infrastructure.kafka.OppfolgingsenhetProducer
 import no.nav.syfo.infrastructure.kafka.kafkaBehandlendeEnhetProducerConfig
 import no.nav.syfo.infrastructure.client.azuread.AzureAdClient
 import no.nav.syfo.infrastructure.client.norg.NorgClient
@@ -41,6 +43,11 @@ fun main() {
 
     val behandlendeEnhetProducer = BehandlendeEnhetProducer(
         kafkaProducerBehandlendeEnhet = KafkaProducer<String, KBehandlendeEnhetUpdate>(
+            kafkaBehandlendeEnhetProducerConfig(environment.kafka)
+        ),
+    )
+    val oppfolgingsenhetProducer = OppfolgingsenhetProducer(
+        KafkaProducer<String, KOppfolgingsenhet>(
             kafkaBehandlendeEnhetProducerConfig(environment.kafka)
         ),
     )
@@ -151,6 +158,7 @@ fun main() {
                     enhetService = enhetService,
                     repository = repository,
                     syfooversiktsrvClient = syfooversiktsrvClient,
+                    oppfolgingsenhetProducer = oppfolgingsenhetProducer,
                 )
             }
             monitor.subscribe(ApplicationStopping) {
