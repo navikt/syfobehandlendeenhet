@@ -6,6 +6,7 @@ import no.nav.syfo.launchBackgroundTask
 import no.nav.syfo.application.EnhetService
 import no.nav.syfo.application.IEnhetRepository
 import no.nav.syfo.infrastructure.client.syfooversiktsrv.SyfooversiktsrvClient
+import no.nav.syfo.infrastructure.kafka.OppfolgingsenhetProducer
 import no.nav.syfo.infrastructure.clients.leaderelection.LeaderPodClient
 
 fun launchCronjobs(
@@ -14,6 +15,7 @@ fun launchCronjobs(
     enhetService: EnhetService,
     repository: IEnhetRepository,
     syfooversiktsrvClient: SyfooversiktsrvClient,
+    oppfolgingsenhetProducer: OppfolgingsenhetProducer,
 ) {
     val leaderPodClient = LeaderPodClient(
         electorPath = environment.electorPath
@@ -28,6 +30,12 @@ fun launchCronjobs(
         RemoveOppfolgingsenhetCronjob(
             enhetService = enhetService,
             repository = repository,
+        )
+    )
+    cronjobs.add(
+        PublishOppfolgingsenhetCronjob(
+            repository = repository,
+            producer = oppfolgingsenhetProducer,
         )
     )
 

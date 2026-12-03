@@ -18,6 +18,10 @@ interface IEnhetRepository {
 
     fun getOppfolgingsenhetHistorikkByPersonident(personIdent: PersonIdentNumber): List<POppfolgingsenhet>
 
+    fun getUnpublishedOppfolgingsenheter(): List<POppfolgingsenhet>
+
+    fun markOppfolgingsenhetPublished(oppfolgingsenhetUUID: UUID): Int
+
     fun getEnhetUsageForVeileder(veilederident: String): List<EnhetId>
 
     fun getActiveOppfolgingsenheter(): List<Pair<UUID, PersonIdentNumber>>

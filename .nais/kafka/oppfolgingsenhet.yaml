@@ -1,0 +1,27 @@
+apiVersion: kafka.nais.io/v1
+kind: Topic
+metadata:
+  annotations:
+    dcat.data.nav.no/title: "Endringer i oppfolgingsenhet"
+    dcat.data.nav.no/description: >-
+      Topic inneholder gjeldende oppfolgingsenhet, veileder og tidspunkt for alle endringer
+  name: oppfolgingsenhet
+  namespace: teamsykefravr
+  labels:
+    team: teamsykefravr
+spec:
+  pool: {{ kafkaPool }}
+  config:
+    cleanupPolicy: delete
+    minimumInSyncReplicas: 1
+    partitions: 1
+    replication: 3
+    retentionBytes: -1
+    retentionHours: 26280
+  acl:
+    - team: teamsykefravr
+      application: syfobehandlendeenhet
+      access: write
+    - team: disykefravar
+      application: dvh-sykefravar-airflow-kafka
+      access: read

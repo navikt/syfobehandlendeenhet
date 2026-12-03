@@ -63,7 +63,6 @@ class BehandlendeEnhetApiTest {
 
     private val kafkaProducerMock = mockk<KafkaProducer<String, KBehandlendeEnhetUpdate>>(relaxed = true)
     private val behandlendeEnhetProducer = BehandlendeEnhetProducer(kafkaProducerMock)
-
     private val behandlendeEnhetUrl = "$internadBehandlendeEnhetApiV2BasePath/personident"
     private val tildelthistorikkUrl = "$internadBehandlendeEnhetApiV2BasePath/historikk"
     private val oppfolgingsenhetTildelingerUrl = "$internadBehandlendeEnhetApiV2BasePath/oppfolgingsenhet-tildelinger"

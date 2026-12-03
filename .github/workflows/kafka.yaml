@@ -22,6 +22,11 @@ jobs:
           CLUSTER: dev-gcp
           RESOURCE: .nais/kafka/behandlendeenhet.yaml
           VARS: .nais/kafka/dev.json
+      - uses: nais/deploy/actions/deploy@v2
+        env:
+          CLUSTER: dev-gcp
+          RESOURCE: .nais/kafka/oppfolgingsenhet.yaml
+          VARS: .nais/kafka/dev.json
 
   deploy-kafka-prod:
     name: Deploy Kafka topic to NAIS prod-gcp
@@ -34,4 +39,8 @@ jobs:
           CLUSTER: prod-gcp
           RESOURCE: .nais/kafka/behandlendeenhet.yaml
           VARS: .nais/kafka/prod.json
-
+      - uses: nais/deploy/actions/deploy@v2
+        env:
+          CLUSTER: prod-gcp
+          RESOURCE: .nais/kafka/oppfolgingsenhet.yaml
+          VARS: .nais/kafka/prod.json
