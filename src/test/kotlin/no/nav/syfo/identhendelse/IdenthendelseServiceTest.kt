@@ -15,10 +15,7 @@ import no.nav.syfo.testhelper.generator.generateKafkaIdenthendelseDTO
 import org.junit.jupiter.api.*
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
-import redis.clients.jedis.DefaultJedisClientConfig
-import redis.clients.jedis.HostAndPort
-import redis.clients.jedis.JedisPool
-import redis.clients.jedis.JedisPoolConfig
+import redis.clients.jedis.*
 
 class IdenthendelseServiceTest {
 
@@ -26,15 +23,20 @@ class IdenthendelseServiceTest {
     private val database = externalMockEnvironment.database
     private val repository = EnhetRepository(database)
     private val redisConfig = externalMockEnvironment.environment.valkeyConfig
+    private val jedisClientConfig = DefaultJedisClientConfig.builder()
+        .password(redisConfig.valkeyPassword)
+        .apply {
+            if (redisConfig.ssl) {
+                sslOptions(SslOptions.defaults())
+            }
+        }
+        .build()
     private val valkeyStore = ValkeyStore(
-        JedisPool(
-            JedisPoolConfig(),
-            HostAndPort(redisConfig.host, redisConfig.port),
-            DefaultJedisClientConfig.builder()
-                .ssl(redisConfig.ssl)
-                .password(redisConfig.valkeyPassword)
-                .build()
-        )
+        RedisClient.builder()
+            .hostAndPort(HostAndPort(redisConfig.host, redisConfig.port))
+            .clientConfig(jedisClientConfig)
+            .poolConfig(ConnectionPoolConfig())
+            .build()
     )
     private val azureAdClient = AzureAdClient(
         azureAppClientId = externalMockEnvironment.environment.azureAppClientId,

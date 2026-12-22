@@ -3,11 +3,12 @@ package no.nav.syfo.infrastructure.cache
 import com.fasterxml.jackson.databind.ObjectMapper
 import no.nav.syfo.util.configuredJacksonMapper
 import org.slf4j.LoggerFactory
-import redis.clients.jedis.JedisPool
+import redis.clients.jedis.RedisClient
 import redis.clients.jedis.exceptions.JedisConnectionException
+import redis.clients.jedis.params.SetParams
 
 class ValkeyStore(
-    private val jedisPool: JedisPool,
+    private val jedis: RedisClient,
 ) {
     val objectMapper: ObjectMapper = configuredJacksonMapper()
 
@@ -23,9 +24,7 @@ class ValkeyStore(
         key: String,
     ): String? {
         try {
-            jedisPool.resource.use { jedis ->
-                return jedis.get(key)
-            }
+            return jedis.get(key)
         } catch (e: JedisConnectionException) {
             log.warn("Got connection error when fetching from valkey! Continuing without cached value", e)
             return null
@@ -65,13 +64,11 @@ class ValkeyStore(
         expireSeconds: Long,
     ) {
         try {
-            jedisPool.resource.use { jedis ->
-                jedis.setex(
-                    key,
-                    expireSeconds,
-                    value,
-                )
-            }
+            jedis.set(
+                key,
+                value,
+                SetParams().ex(expireSeconds),
+            )
         } catch (e: JedisConnectionException) {
             log.warn("Got connection error when storing in valkey! Continue without caching", e)
         }

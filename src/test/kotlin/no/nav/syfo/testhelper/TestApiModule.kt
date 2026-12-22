@@ -18,15 +18,20 @@ fun Application.testApiModule(
     behandlendeEnhetProducer: BehandlendeEnhetProducer,
 ) {
     val valkeyConfig = externalMockEnvironment.environment.valkeyConfig
+    val jedisClientConfig = DefaultJedisClientConfig.builder()
+        .password(valkeyConfig.valkeyPassword)
+        .apply {
+            if (valkeyConfig.ssl) {
+                sslOptions(SslOptions.defaults())
+            }
+        }
+        .build()
     val valkeyStore = ValkeyStore(
-        JedisPool(
-            JedisPoolConfig(),
-            HostAndPort(valkeyConfig.host, valkeyConfig.port),
-            DefaultJedisClientConfig.builder()
-                .ssl(valkeyConfig.ssl)
-                .password(valkeyConfig.valkeyPassword)
-                .build()
-        )
+        RedisClient.builder()
+            .hostAndPort(HostAndPort(valkeyConfig.host, valkeyConfig.port))
+            .clientConfig(jedisClientConfig)
+            .poolConfig(ConnectionPoolConfig())
+            .build()
     )
     val azureAdClient = AzureAdClient(
         azureAppClientId = externalMockEnvironment.environment.azureAppClientId,
